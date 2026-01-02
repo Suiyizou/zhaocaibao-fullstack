@@ -3,6 +3,7 @@ package com.zdy.zhaocaibao.controller;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.zdy.zhaocaibao.common.Result;
+import com.zdy.zhaocaibao.dto.LoginDTO;
 import com.zdy.zhaocaibao.entity.SysUser;
 import com.zdy.zhaocaibao.service.ISysUserService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,7 +26,33 @@ public class SysUserController {
     private ISysUserService sysUserService;
 
     /**
-     * 新增用户
+     * 注册用户
+     */
+    @PostMapping("/register")
+    public Result<?> register(@RequestBody SysUser sysUser) {
+        try {
+            sysUserService.register(sysUser);
+            return Result.success();
+        } catch (Exception e) {
+            return Result.error(e.getMessage());
+        }
+    }
+
+    /**
+     * 用户登录
+     */
+    @PostMapping("/login")
+    public Result<String> login(@RequestBody LoginDTO loginDTO) {
+        try {
+            String token = sysUserService.login(loginDTO);
+            return Result.success(token);
+        } catch (Exception e) {
+            return Result.error(e.getMessage());
+        }
+    }
+
+    /**
+     * 新增用户 (管理员用)
      */
     @PostMapping
     public Result<?> save(@RequestBody SysUser sysUser) {

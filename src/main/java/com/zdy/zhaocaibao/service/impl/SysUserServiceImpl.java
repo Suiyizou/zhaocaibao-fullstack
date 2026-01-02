@@ -1,9 +1,11 @@
 package com.zdy.zhaocaibao.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.zdy.zhaocaibao.dto.LoginDTO;
 import com.zdy.zhaocaibao.entity.SysUser;
 import com.zdy.zhaocaibao.mapper.SysUserMapper;
 import com.zdy.zhaocaibao.service.ISysUserService;
+import com.zdy.zhaocaibao.utils.JwtUtils;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -47,8 +49,35 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
         if (sysUser.getNickname() == null) {
             sysUser.setNickname("用户" + System.currentTimeMillis());
         }
-
+        
         return save(sysUser);
+    }
+
+    @Override
+    public String login(LoginDTO loginDTO) {
+        // 1. 校验参数
+        if (!StringUtils.hasText(loginDTO.getUsername()) || !StringUtils.hasText(loginDTO.getPassword())) {
+            throw new RuntimeException("用户名或密码不能为空");
+        }
+
+        // 2. 查询用户
+        SysUser user = getByUsername(loginDTO.getUsername());
+        if (user == null) {
+            throw new RuntimeException("用户不存在");
+        }
+
+        // 3. 校验密码
+        if (!passwordEncoder.matches(loginDTO.getPassword(), user.getPassword())) {
+            throw new RuntimeException("密码错误");
+        }
+
+        // 4. 校验状态
+        if (user.getStatus() != null && user.getStatus() == 0) {
+            throw new RuntimeException("账号已被禁用");
+        }
+
+        // 5. 生成Token
+        return JwtUtils.generateToken(user.getId());
     }
 
     @Override

@@ -1,5 +1,6 @@
 package com.zdy.zhaocaibao.service;
 
+import com.zdy.zhaocaibao.dto.LoginDTO;
 import com.zdy.zhaocaibao.entity.SysUser;
 import com.baomidou.mybatisplus.extension.service.IService;
 
@@ -19,6 +20,13 @@ public interface ISysUserService extends IService<SysUser> {
      * @return 是否成功
      */
     boolean register(SysUser sysUser);
+
+    /**
+     * 用户登录
+     * @param loginDTO 登录信息
+     * @return token
+     */
+    String login(LoginDTO loginDTO);
 
     /**
      * 根据用户名查询用户
