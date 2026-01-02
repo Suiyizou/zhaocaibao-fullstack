@@ -2,4 +2,72 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.zdy.zhaocaibao.mapper.JobPostMapper">
 
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.zdy.zhaocaibao.entity.JobPost">
+        <id column="id" property="id" />
+        <result column="enterprise_id" property="enterpriseId" />
+        <result column="title" property="title" />
+        <result column="category" property="category" />
+        <result column="salary_min" property="salaryMin" />
+        <result column="salary_max" property="salaryMax" />
+        <result column="city" property="city" />
+        <result column="requirement" property="requirement" />
+        <result column="description" property="description" />
+        <result column="hot_level" property="hotLevel" />
+        <result column="status" property="status" />
+        <result column="create_time" property="createTime" />
+    </resultMap>
+
+    <!-- 职位VO映射结果 -->
+    <resultMap id="JobPostVOResultMap" type="com.zdy.zhaocaibao.vo.JobPostVO" extends="BaseResultMap">
+        <result column="enterprise_name" property="enterpriseName" />
+        <result column="enterprise_logo" property="enterpriseLogo" />
+        <result column="enterprise_scale" property="enterpriseScale" />
+        <result column="enterprise_industry" property="enterpriseIndustry" />
+    </resultMap>
+
+    <!-- 分页查询职位列表 -->
+    <select id="selectJobPage" resultMap="JobPostVOResultMap">
+        SELECT
+            j.*,
+            e.name AS enterprise_name,
+            e.logo AS enterprise_logo,
+            e.scale AS enterprise_scale,
+            e.industry AS enterprise_industry
+        FROM job_post j
+        LEFT JOIN enterprise e ON j.enterprise_id = e.id
+        <where>
+            j.status = 1
+            <if test="query.keyword != null and query.keyword != ''">
+                AND (j.title LIKE CONCAT('%', #{query.keyword}, '%') OR e.name LIKE CONCAT('%', #{query.keyword}, '%'))
+            </if>
+            <if test="query.city != null and query.city != ''">
+                AND j.city = #{query.city}
+            </if>
+            <if test="query.category != null and query.category != ''">
+                AND j.category = #{query.category}
+            </if>
+            <if test="query.salaryMin != null">
+                AND j.salary_max >= #{query.salaryMin}
+            </if>
+            <if test="query.salaryMax != null">
+                AND j.salary_min &lt;= #{query.salaryMax}
+            </if>
+        </where>
+        ORDER BY j.create_time DESC
+    </select>
+
+    <!-- 查询职位详情 -->
+    <select id="selectJobDetail" resultMap="JobPostVOResultMap">
+        SELECT
+            j.*,
+            e.name AS enterprise_name,
+            e.logo AS enterprise_logo,
+            e.scale AS enterprise_scale,
+            e.industry AS enterprise_industry
+        FROM job_post j
+        LEFT JOIN enterprise e ON j.enterprise_id = e.id
+        WHERE j.id = #{id}
+    </select>
+
 </mapper>

@@ -1,7 +1,11 @@
 package com.zdy.zhaocaibao.mapper;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.zdy.zhaocaibao.dto.JobQueryDTO;
 import com.zdy.zhaocaibao.entity.JobPost;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.zdy.zhaocaibao.vo.JobPostVO;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * <p>
@@ -13,4 +17,13 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
  */
 public interface JobPostMapper extends BaseMapper<JobPost> {
 
+    /**
+     * 自定义分页查询职位列表
+     */
+    Page<JobPostVO> selectJobPage(Page<JobPostVO> page, @Param("query") JobQueryDTO queryDTO);
+
+    /**
+     * 查询职位详情
+     */
+    JobPostVO selectJobDetail(@Param("id") Long id);
 }

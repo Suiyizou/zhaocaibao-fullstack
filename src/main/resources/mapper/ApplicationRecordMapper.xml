@@ -2,4 +2,65 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.zdy.zhaocaibao.mapper.ApplicationRecordMapper">
 
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.zdy.zhaocaibao.entity.ApplicationRecord">
+        <id column="id" property="id" />
+        <result column="job_id" property="jobId" />
+        <result column="resume_id" property="resumeId" />
+        <result column="applicant_id" property="applicantId" />
+        <result column="enterprise_id" property="enterpriseId" />
+        <result column="status" property="status" />
+        <result column="apply_time" property="applyTime" />
+        <result column="feedback" property="feedback" />
+    </resultMap>
+
+    <resultMap id="ApplicationRecordVOResultMap" type="com.zdy.zhaocaibao.vo.ApplicationRecordVO" extends="BaseResultMap">
+        <result column="job_title" property="jobTitle" />
+        <result column="enterprise_name" property="enterpriseName" />
+        <result column="job_salary_min" property="jobSalaryMin" />
+        <result column="job_salary_max" property="jobSalaryMax" />
+        <result column="job_city" property="jobCity" />
+
+        <result column="candidate_name" property="candidateName" />
+        <result column="candidate_edu" property="candidateEdu" />
+        <result column="candidate_exp" property="candidateExp" />
+        <result column="candidate_phone" property="candidatePhone" />
+    </resultMap>
+
+    <select id="selectMyApplications" resultMap="ApplicationRecordVOResultMap">
+        SELECT
+            ar.*,
+            j.title AS job_title,
+            j.salary_min AS job_salary_min,
+            j.salary_max AS job_salary_max,
+            j.city AS job_city,
+            e.name AS enterprise_name
+        FROM application_record ar
+        LEFT JOIN job_post j ON ar.job_id = j.id
+        LEFT JOIN enterprise e ON ar.enterprise_id = e.id
+        WHERE ar.applicant_id = #{userId}
+        ORDER BY ar.apply_time DESC
+    </select>
+
+    <select id="selectReceivedApplications" resultMap="ApplicationRecordVOResultMap">
+        SELECT
+            ar.*,
+            j.title AS job_title,
+            r.real_name AS candidate_name,
+            r.edu_level AS candidate_edu,
+            r.experience_year AS candidate_exp,
+            r.phone AS candidate_phone
+        FROM application_record ar
+        LEFT JOIN job_post j ON ar.job_id = j.id
+        LEFT JOIN resume r ON ar.resume_id = r.id
+        WHERE ar.enterprise_id = #{enterpriseId}
+        <if test="jobId != null">
+            AND ar.job_id = #{jobId}
+        </if>
+        <if test="status != null">
+            AND ar.status = #{status}
+        </if>
+        ORDER BY ar.apply_time DESC
+    </select>
+
 </mapper>
