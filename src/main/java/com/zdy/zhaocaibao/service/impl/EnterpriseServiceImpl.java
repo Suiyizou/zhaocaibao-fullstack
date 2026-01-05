@@ -46,8 +46,8 @@ public class EnterpriseServiceImpl extends ServiceImpl<EnterpriseMapper, Enterpr
 
     @Override
     public Page<Enterprise> getAuditList(Integer pageNum, Integer pageSize) {
+        // 修改为查询所有企业，按创建时间倒序
         return page(new Page<>(pageNum, pageSize), new LambdaQueryWrapper<Enterprise>()
-                .eq(Enterprise::getAuditStatus, 0) // 0-待审核
                 .orderByDesc(Enterprise::getCreateTime));
     }
 

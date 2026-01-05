@@ -3,6 +3,8 @@ package com.zdy.zhaocaibao.service;
 import com.zdy.zhaocaibao.dto.LoginDTO;
 import com.zdy.zhaocaibao.entity.SysUser;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.zdy.zhaocaibao.vo.LoginVO;
+import com.zdy.zhaocaibao.vo.UserCenterVO;
 
 /**
  * <p>
@@ -24,9 +26,9 @@ public interface ISysUserService extends IService<SysUser> {
     /**
      * 用户登录
      * @param loginDTO 登录信息
-     * @return token
+     * @return 登录结果(token + role)
      */
-    String login(LoginDTO loginDTO);
+    LoginVO login(LoginDTO loginDTO);
 
     /**
      * 根据用户名查询用户
@@ -34,4 +36,17 @@ public interface ISysUserService extends IService<SysUser> {
      * @return 用户信息
      */
     SysUser getByUsername(String username);
+
+    /**
+     * 获取个人中心聚合信息
+     * @param userId 用户ID
+     * @return 聚合VO
+     */
+    UserCenterVO getUserCenter(Long userId);
+
+    /**
+     * 更新个人资料 (聚合更新)
+     * @param userCenterVO 包含基础信息和扩展信息的VO
+     */
+    void updateProfile(UserCenterVO userCenterVO);
 }

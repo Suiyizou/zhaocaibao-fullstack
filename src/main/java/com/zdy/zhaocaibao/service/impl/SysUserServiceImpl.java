@@ -1,15 +1,27 @@
 package com.zdy.zhaocaibao.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.zdy.zhaocaibao.dto.LoginDTO;
+import com.zdy.zhaocaibao.entity.ApplicationRecord;
+import com.zdy.zhaocaibao.entity.Enterprise;
+import com.zdy.zhaocaibao.entity.Resume;
 import com.zdy.zhaocaibao.entity.SysUser;
 import com.zdy.zhaocaibao.mapper.SysUserMapper;
+import com.zdy.zhaocaibao.service.IApplicationRecordService;
+import com.zdy.zhaocaibao.service.IEnterpriseService;
+import com.zdy.zhaocaibao.service.IResumeService;
 import com.zdy.zhaocaibao.service.ISysUserService;
 import com.zdy.zhaocaibao.utils.JwtUtils;
+import com.zdy.zhaocaibao.vo.LoginVO;
+import com.zdy.zhaocaibao.vo.UserCenterVO;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 /**
@@ -24,6 +36,13 @@ import org.springframework.util.StringUtils;
 public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> implements ISysUserService {
 
     private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+
+    @Autowired
+    private IEnterpriseService enterpriseService;
+    @Autowired
+    private IResumeService resumeService;
+    @Autowired
+    private IApplicationRecordService applicationRecordService;
 
     @Override
     public boolean register(SysUser sysUser) {
@@ -54,7 +73,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
     }
 
     @Override
-    public String login(LoginDTO loginDTO) {
+    public LoginVO login(LoginDTO loginDTO) {
         // 1. 校验参数
         if (!StringUtils.hasText(loginDTO.getUsername()) || !StringUtils.hasText(loginDTO.getPassword())) {
             throw new RuntimeException("用户名或密码不能为空");
@@ -77,11 +96,122 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
         }
 
         // 5. 生成Token
-        return JwtUtils.generateToken(user.getId());
+        String token = JwtUtils.generateToken(user.getId());
+        
+        // 6. 返回 Token 和 Role
+        return new LoginVO(token, user.getRole());
     }
 
     @Override
     public SysUser getByUsername(String username) {
         return getOne(new LambdaQueryWrapper<SysUser>().eq(SysUser::getUsername, username));
+    }
+
+    @Override
+    public UserCenterVO getUserCenter(Long userId) {
+        SysUser user = getById(userId);
+        if (user == null) {
+            throw new RuntimeException("用户不存在");
+        }
+
+        UserCenterVO vo = new UserCenterVO();
+        BeanUtils.copyProperties(user, vo);
+
+        if ("APPLICANT".equals(user.getRole())) {
+            Resume resume = resumeService.getByUserId(userId);
+            if (resume != null) {
+                vo.setRealName(resume.getRealName());
+                vo.setPhone(resume.getPhone());
+                vo.setEduLevel(resume.getEduLevel());
+            }
+            // 统计已投递数量
+            long count = applicationRecordService.count(new LambdaQueryWrapper<ApplicationRecord>()
+                    .eq(ApplicationRecord::getApplicantId, userId));
+            vo.setAppliedCount(count);
+
+        } else if ("ENTERPRISE".equals(user.getRole())) {
+            Enterprise enterprise = enterpriseService.getByUserId(userId);
+            if (enterprise != null) {
+                vo.setEnterpriseName(enterprise.getName());
+                vo.setIndustry(enterprise.getIndustry());
+                vo.setAuditStatus(enterprise.getAuditStatus());
+            }
+        }
+
+        return vo;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateProfile(UserCenterVO userCenterVO) {
+        Long userId = userCenterVO.getId();
+        SysUser existUser = getById(userId);
+        if (existUser == null) {
+            throw new RuntimeException("用户不存在");
+        }
+
+        // 1. 更新主表 (sys_user)
+        SysUser sysUserUpdate = new SysUser();
+        sysUserUpdate.setId(userId);
+        if (StringUtils.hasText(userCenterVO.getNickname())) {
+            sysUserUpdate.setNickname(userCenterVO.getNickname());
+        }
+        if (StringUtils.hasText(userCenterVO.getAvatar())) {
+            sysUserUpdate.setAvatar(userCenterVO.getAvatar());
+        }
+        if (StringUtils.hasText(userCenterVO.getEmail())) {
+            sysUserUpdate.setEmail(userCenterVO.getEmail());
+        }
+        updateById(sysUserUpdate);
+
+        // 2. 分角色更新子表
+        if ("APPLICANT".equals(existUser.getRole())) {
+            // 更新 resume 表
+            Resume resume = resumeService.getByUserId(userId);
+            if (resume == null) {
+                resume = new Resume();
+                resume.setUserId(userId);
+            }
+            
+            boolean needUpdate = false;
+            if (StringUtils.hasText(userCenterVO.getRealName())) {
+                resume.setRealName(userCenterVO.getRealName());
+                needUpdate = true;
+            }
+            if (StringUtils.hasText(userCenterVO.getPhone())) {
+                resume.setPhone(userCenterVO.getPhone());
+                needUpdate = true;
+            }
+            if (StringUtils.hasText(userCenterVO.getEduLevel())) {
+                resume.setEduLevel(userCenterVO.getEduLevel());
+                needUpdate = true;
+            }
+            
+            if (needUpdate) {
+                resumeService.saveOrUpdateResume(resume);
+            }
+
+        } else if ("ENTERPRISE".equals(existUser.getRole())) {
+            // 更新 enterprise 表
+            Enterprise enterprise = enterpriseService.getByUserId(userId);
+            if (enterprise == null) {
+                enterprise = new Enterprise();
+                enterprise.setUserId(userId);
+            }
+            
+            boolean needUpdate = false;
+            if (StringUtils.hasText(userCenterVO.getEnterpriseName())) {
+                enterprise.setName(userCenterVO.getEnterpriseName());
+                needUpdate = true;
+            }
+            if (StringUtils.hasText(userCenterVO.getIndustry())) {
+                enterprise.setIndustry(userCenterVO.getIndustry());
+                needUpdate = true;
+            }
+            
+            if (needUpdate) {
+                enterpriseService.saveOrUpdateEnterprise(enterprise);
+            }
+        }
     }
 }

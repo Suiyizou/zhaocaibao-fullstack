@@ -75,9 +75,10 @@ public class CommonController {
             String scheme = request.getScheme(); // http
             String serverName = request.getServerName(); // localhost
             // int serverPort = request.getServerPort(); // 8080 (注意：如果是反向代理可能需要配置)
-            
-            String url = scheme + "://" + serverName + ":" + port + "/uploads/" + datePath + "/" + fileName;
-            return Result.success(url);
+            String relativePath = datePath + "/" + fileName;
+//            String url = scheme + "://" + serverName + ":" + port + "/uploads/" + datePath + "/" + fileName;
+//            return Result.success(url);
+            return Result.success(relativePath);
         } catch (IOException e) {
             throw new ServiceException("文件上传失败: " + e.getMessage());
         }

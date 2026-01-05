@@ -6,6 +6,7 @@ import com.zdy.zhaocaibao.common.Result;
 import com.zdy.zhaocaibao.dto.LoginDTO;
 import com.zdy.zhaocaibao.entity.SysUser;
 import com.zdy.zhaocaibao.service.ISysUserService;
+import com.zdy.zhaocaibao.vo.LoginVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
@@ -42,10 +43,10 @@ public class SysUserController {
      * 用户登录
      */
     @PostMapping("/login")
-    public Result<String> login(@RequestBody LoginDTO loginDTO) {
+    public Result<LoginVO> login(@RequestBody LoginDTO loginDTO) {
         try {
-            String token = sysUserService.login(loginDTO);
-            return Result.success(token);
+            LoginVO loginVO = sysUserService.login(loginDTO);
+            return Result.success(loginVO);
         } catch (Exception e) {
             return Result.error(e.getMessage());
         }
