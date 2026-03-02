@@ -16,6 +16,13 @@
         <result column="hot_level" property="hotLevel" />
         <result column="status" property="status" />
         <result column="create_time" property="createTime" />
+        <result column="is_urgent" property="isUrgent" />
+        <result column="is_hot" property="isHot" />
+        <result column="job_type" property="jobType" />
+        <result column="experience" property="experience" />
+        <result column="education" property="education" />
+        <result column="skills" property="skills" />
+        <result column="view_count" property="viewCount" />
     </resultMap>
 
     <!-- 职位VO映射结果 -->
@@ -24,6 +31,7 @@
         <result column="enterprise_logo" property="enterpriseLogo" />
         <result column="enterprise_scale" property="enterpriseScale" />
         <result column="enterprise_industry" property="enterpriseIndustry" />
+        <result column="enterprise_rating" property="enterpriseRating" />
     </resultMap>
 
     <!-- 分页查询职位列表 -->
@@ -33,7 +41,8 @@
             e.name AS enterprise_name,
             e.logo AS enterprise_logo,
             e.scale AS enterprise_scale,
-            e.industry AS enterprise_industry
+            e.industry AS enterprise_industry,
+            e.enterprise_rating AS enterprise_rating
         FROM job_post j
         LEFT JOIN enterprise e ON j.enterprise_id = e.id
         <where>
@@ -64,7 +73,8 @@
             e.name AS enterprise_name,
             e.logo AS enterprise_logo,
             e.scale AS enterprise_scale,
-            e.industry AS enterprise_industry
+            e.industry AS enterprise_industry,
+            e.enterprise_rating AS enterprise_rating
         FROM job_post j
         LEFT JOIN enterprise e ON j.enterprise_id = e.id
         WHERE j.id = #{id}

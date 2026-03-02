@@ -8,6 +8,8 @@ import com.zdy.zhaocaibao.service.IApplicationRecordService;
 import com.zdy.zhaocaibao.service.IEnterpriseService;
 import com.zdy.zhaocaibao.service.IInterviewService;
 import com.zdy.zhaocaibao.service.IJobPostService;
+import com.zdy.zhaocaibao.service.ISysMessageService;
+import com.zdy.zhaocaibao.common.ApplicationStatus;
 import com.zdy.zhaocaibao.vo.ApplicationRecordVO;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,6 +30,8 @@ public class EnterpriseController {
     private IApplicationRecordService applicationRecordService;
     @Autowired
     private IInterviewService interviewService;
+    @Autowired
+    private ISysMessageService messageService;
 
     // --- 企业与职位管理 ---
 
@@ -175,17 +179,36 @@ public class EnterpriseController {
     }
 
     /**
-     * 发起录用审批
+     * 发送录用offer
      */
-    @Log("发起录用")
+    @Log("发送录用offer")
     @PostMapping("/enterprise/offer-apply")
-    public Result<?> applyOffer(@RequestBody Map<String, Object> params, HttpServletRequest request) {
-        // 简单实现：直接将状态改为 "已录用" (假设状态码 7)
+    public Result<?> sendOffer(@RequestBody Map<String, Object> params, HttpServletRequest request) {
         SysUser currentUser = (SysUser) request.getAttribute("currentUser");
         Long appRecordId = Long.valueOf(params.get("appRecordId").toString());
-        
+        String offerDetails = params.containsKey("offerDetails") ? params.get("offerDetails").toString() : "";
+
         try {
-            applicationRecordService.updateStatus(appRecordId, 7, currentUser.getId());
+            // 1. 更新状态为已发offer
+            applicationRecordService.updateStatus(appRecordId, ApplicationStatus.OFFERED, currentUser.getId());
+
+            // 2. 发送详细的offer通知
+            // 获取投递记录和职位信息
+            ApplicationRecord record = applicationRecordService.getById(appRecordId);
+            if (record != null) {
+                JobPost job = jobPostService.getById(record.getJobId());
+                if (job != null) {
+                    String details = offerDetails.isEmpty() ?
+                        "恭喜您通过面试！企业已向您发出录用offer，请及时查看并确认。" :
+                        offerDetails;
+                    messageService.sendOfferNotification(
+                        record.getApplicantId(),
+                        job.getTitle(),
+                        details
+                    );
+                }
+            }
+
             return Result.success();
         } catch (Exception e) {
             return Result.error(e.getMessage());

@@ -9,6 +9,9 @@ import com.zdy.zhaocaibao.mapper.InterviewMapper;
 import com.zdy.zhaocaibao.service.IApplicationRecordService;
 import com.zdy.zhaocaibao.service.IEnterpriseService;
 import com.zdy.zhaocaibao.service.IInterviewService;
+import com.zdy.zhaocaibao.service.ISysMessageService;
+import com.zdy.zhaocaibao.service.IJobPostService;
+import com.zdy.zhaocaibao.common.ApplicationStatus;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -29,6 +32,10 @@ public class InterviewServiceImpl extends ServiceImpl<InterviewMapper, Interview
     private IEnterpriseService enterpriseService;
     @Autowired
     private IApplicationRecordService applicationRecordService;
+    @Autowired
+    private ISysMessageService messageService;
+    @Autowired
+    private IJobPostService jobPostService;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -52,9 +59,37 @@ public class InterviewServiceImpl extends ServiceImpl<InterviewMapper, Interview
         interview.setStatus(0); // 0-待进行(待确认)
         save(interview);
 
-        // 4. 更新投递状态为 "面试中" (假设状态码为 5)
-        record.setStatus(5);
+        // 4. 更新投递状态为 "待面试"
+        Integer oldStatus = record.getStatus();
+        record.setStatus(ApplicationStatus.INTERVIEW_PENDING);
         applicationRecordService.updateById(record);
+
+        // 5. 发送面试通知
+        try {
+            JobPost job = jobPostService.getById(record.getJobId());
+            if (job != null) {
+                // 发送状态变更通知
+                messageService.sendStatusChangeNotification(
+                    record.getApplicantId(),
+                    oldStatus,
+                    ApplicationStatus.INTERVIEW_PENDING,
+                    job.getTitle()
+                );
+
+                // 发送详细的面试通知
+                messageService.sendInterviewNotification(
+                    record.getApplicantId(),
+                    interview.getId(),
+                    job.getTitle(),
+                    interview.getInterviewTime() != null ? interview.getInterviewTime().toString() : "待定",
+                    interview.getAddress() != null ? interview.getAddress() : "待定",
+                    interview.getInterviewer() != null ? interview.getInterviewer() : "企业HR"
+                );
+            }
+        } catch (Exception e) {
+            // 通知发送失败不影响主流程
+            System.err.println("发送面试通知失败: " + e.getMessage());
+        }
 
         return true;
     }
@@ -114,18 +149,27 @@ public class InterviewServiceImpl extends ServiceImpl<InterviewMapper, Interview
             throw new ServiceException("无权操作该记录");
         }
 
-        // 3. 更新投递记录 (反馈和状态)
+        // 3. 映射旧状态值到新状态值（兼容旧接口）
+        Integer newStatus = status;
+        if (status == 3) { // 面试通过
+            newStatus = ApplicationStatus.INTERVIEW_PASSED; // 6
+        } else if (status == 4) { // 面试不通过
+            newStatus = ApplicationStatus.INTERVIEW_FAILED; // 7
+        }
+        // 其他状态保持不变（理论上不会有）
+
+        // 4. 更新投递记录 (反馈和状态)
         record.setFeedback(feedback);
-        record.setStatus(status); // 3-通过, 4-不合适
+        record.setStatus(newStatus);
         applicationRecordService.updateById(record);
 
-        // 4. 更新面试记录为已完成
+        // 5. 更新面试记录为已完成
         // 找到该投递记录关联的最近一次面试
         Interview interview = getOne(new LambdaQueryWrapper<Interview>()
                 .eq(Interview::getAppRecordId, appRecordId)
                 .orderByDesc(Interview::getInterviewTime)
                 .last("LIMIT 1"));
-        
+
         if (interview != null) {
             interview.setStatus(1); // 1-已完成
             updateById(interview);

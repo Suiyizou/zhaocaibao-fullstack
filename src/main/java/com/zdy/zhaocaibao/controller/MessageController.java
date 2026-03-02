@@ -1,32 +1,64 @@
 package com.zdy.zhaocaibao.controller;
 
 import com.zdy.zhaocaibao.common.Result;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import com.zdy.zhaocaibao.entity.SysMessage;
+import com.zdy.zhaocaibao.service.ISysMessageService;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/message")
 public class MessageController {
 
+    @Autowired
+    private ISysMessageService messageService;
+
     /**
-     * 获取消息列表 (Mock)
-     * 适配 Arco Design Pro 前端
+     * 获取当前用户的消息列表
      */
-    @PostMapping("/list")
-    public Result<List<Object>> getMessageList() {
-        // 返回空列表，消除前端报错
-        return Result.success(new ArrayList<>());
+    @GetMapping("/list")
+    public Result<List<SysMessage>> getMessageList(HttpServletRequest request) {
+        Long userId = getCurrentUserId(request);
+        List<SysMessage> messages = messageService.getUserMessages(userId, 50);
+        return Result.success(messages);
     }
-    
+
     /**
-     * 标记已读 (Mock)
+     * 获取未读消息数量
      */
-    @PostMapping("/read")
-    public Result<?> readMessage() {
+    @GetMapping("/unread-count")
+    public Result<Integer> getUnreadCount(HttpServletRequest request) {
+        Long userId = getCurrentUserId(request);
+        Integer count = messageService.getUnreadCount(userId);
+        return Result.success(count);
+    }
+
+    /**
+     * 标记单条消息为已读
+     */
+    @PostMapping("/read/{id}")
+    public Result<?> readMessage(@PathVariable Long id, HttpServletRequest request) {
+        Long userId = getCurrentUserId(request);
+        messageService.markAsRead(id, userId);
         return Result.success();
+    }
+
+    /**
+     * 标记所有消息为已读
+     */
+    @PostMapping("/read-all")
+    public Result<?> readAllMessages(HttpServletRequest request) {
+        Long userId = getCurrentUserId(request);
+        messageService.markAllAsRead(userId);
+        return Result.success();
+    }
+
+    private Long getCurrentUserId(HttpServletRequest request) {
+        com.zdy.zhaocaibao.entity.SysUser currentUser =
+            (com.zdy.zhaocaibao.entity.SysUser) request.getAttribute("currentUser");
+        return currentUser.getId();
     }
 }

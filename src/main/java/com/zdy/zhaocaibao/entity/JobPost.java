@@ -46,6 +46,41 @@ public class JobPost implements Serializable {
     private Integer salaryMax;
 
     /**
+     * 是否紧急招聘: 0-否, 1-是
+     */
+    private Integer isUrgent;
+
+    /**
+     * 是否热门职位: 0-否, 1-是
+     */
+    private Integer isHot;
+
+    /**
+     * 职位类型: 全职,兼职,实习
+     */
+    private String jobType;
+
+    /**
+     * 经验要求: 经验不限,1-3年,3-5年等
+     */
+    private String experience;
+
+    /**
+     * 学历要求: 学历不限,大专,本科等
+     */
+    private String education;
+
+    /**
+     * 技能标签,逗号分隔
+     */
+    private String skills;
+
+    /**
+     * 浏览次数
+     */
+    private Integer viewCount;
+
+    /**
      * 城市
      */
     private String city;

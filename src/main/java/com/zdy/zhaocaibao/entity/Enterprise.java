@@ -46,6 +46,11 @@ public class Enterprise implements Serializable {
     private String scale;
 
     /**
+     * 企业评分(0-5)
+     */
+    private java.math.BigDecimal enterpriseRating;
+
+    /**
      * 公司介绍
      */
     private String description;

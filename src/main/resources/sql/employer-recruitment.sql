@@ -50,6 +50,7 @@ CREATE TABLE `enterprise`  (
   `logo` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '企业Logo',
   `industry` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '行业类别',
   `scale` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '人员规模',
+  `enterprise_rating` decimal(3,1) DEFAULT NULL COMMENT '企业评分(0-5)',
   `description` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT '公司介绍',
   `license_url` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '营业执照图',
   `audit_status` tinyint NULL DEFAULT 0 COMMENT '审核状态: 0-待审, 1-通过, 2-驳回',
@@ -91,6 +92,13 @@ CREATE TABLE `job_post`  (
   `category` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '职位类别',
   `salary_min` int NULL DEFAULT NULL COMMENT '最低薪资(k)',
   `salary_max` int NULL DEFAULT NULL COMMENT '最高薪资(k)',
+  `is_urgent` tinyint DEFAULT 0 COMMENT '是否紧急招聘: 0-否, 1-是',
+  `is_hot` tinyint DEFAULT 0 COMMENT '是否热门职位: 0-否, 1-是',
+  `job_type` varchar(20) DEFAULT '全职' COMMENT '职位类型: 全职,兼职,实习',
+  `experience` varchar(20) DEFAULT NULL COMMENT '经验要求: 经验不限,1-3年,3-5年等',
+  `education` varchar(20) DEFAULT NULL COMMENT '学历要求: 学历不限,大专,本科等',
+  `skills` varchar(255) DEFAULT NULL COMMENT '技能标签,逗号分隔',
+  `view_count` int DEFAULT 0 COMMENT '浏览次数',
   `city` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '城市',
   `requirement` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT '任职要求',
   `description` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT '职位描述',
@@ -174,3 +182,27 @@ CREATE TABLE `sys_user`  (
 -- ----------------------------
 
 SET FOREIGN_KEY_CHECKS = 1;
+
+
+-- ----------------------------
+-- Table structure for sys_message
+-- ----------------------------
+DROP TABLE IF EXISTS `sys_message`;
+CREATE TABLE `sys_message`  (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `user_id` bigint NOT NULL COMMENT '接收用户ID',
+  `title` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '消息标题',
+  `content` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT '消息内容',
+  `type` tinyint DEFAULT 1 COMMENT '消息类型: 1-系统通知, 2-面试通知, 3-录用通知, 4-状态变更通知',
+  `related_id` bigint DEFAULT NULL COMMENT '关联业务ID（如面试ID）',
+  `related_type` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '关联业务类型',
+  `is_read` tinyint DEFAULT 0 COMMENT '是否已读: 0-未读, 1-已读',
+  `created_time` datetime DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`) USING BTREE,
+  KEY `idx_user_id` (`user_id`),
+  KEY `idx_is_read` (`is_read`)
+) ENGINE = InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='系统消息表' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Records of sys_message
+-- ----------------------------
