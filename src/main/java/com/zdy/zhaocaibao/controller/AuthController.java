@@ -138,7 +138,7 @@ public class AuthController {
             menuList.add(createMenu("resume", "简历处理", "resume", "icon-user-group", "/enterprise/resume-process"));
         } else if ("APPLICANT".equals(role)) {
             menuList.add(createMenu("job", "职位大厅", "job", "icon-apps", "/applicant/jobs"));
-            menuList.add(createMenu("resume", "我的简历", "resume", "icon-file", "/applicant/resume"));
+            menuList.add(createMenu("resume", "编辑简历", "resume", "icon-file", "/applicant/resume-editor"));
             menuList.add(createMenu("application", "投递记录", "application", "icon-list", "/applicant/applications"));
         }
 

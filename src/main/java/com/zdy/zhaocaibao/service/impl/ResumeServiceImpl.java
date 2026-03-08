@@ -55,7 +55,19 @@ public class ResumeServiceImpl extends ServiceImpl<ResumeMapper, Resume> impleme
         }
 
         resume.setUpdateTime(LocalDateTime.now());
-        return saveOrUpdate(resume);
+        boolean result = saveOrUpdate(resume);
+
+        // 保存成功后，如果有 mdContent，则自动生成 PDF
+        if (result && resume.getMdContent() != null && !resume.getMdContent().isEmpty()) {
+            try {
+                exportToPdf(resume.getUserId());
+            } catch (Exception e) {
+                // PDF 生成失败不影响主流程，只记录日志
+                System.err.println("PDF 生成失败：" + e.getMessage());
+            }
+        }
+
+        return result;
     }
 
     @Override
@@ -70,8 +82,8 @@ public class ResumeServiceImpl extends ServiceImpl<ResumeMapper, Resume> impleme
             // 生成 HTML 内容
             String htmlContent = generateHtmlFromMd(resume);
 
-            // 生成 PDF 文件路径
-            String pdfFileName = "resume_" + userId + "_" + System.currentTimeMillis() + ".pdf";
+            // 生成 PDF 文件路径（固定文件名，不带时间戳）
+            String pdfFileName = "resume_" + userId + ".pdf";
             String pdfDir = System.getProperty("user.dir") + "/static/uploads/resumes/";
             String pdfPath = "/static/uploads/resumes/" + pdfFileName;
 
@@ -81,8 +93,15 @@ public class ResumeServiceImpl extends ServiceImpl<ResumeMapper, Resume> impleme
                 throw new RuntimeException("创建目录失败：" + pdfDir);
             }
 
+            File pdfFile = new File(pdfDir + pdfFileName);
+
+            // 如果 PDF 已存在，先删除旧文件（确保内容最新）
+            if (pdfFile.exists()) {
+                pdfFile.delete();
+            }
+
             // 使用 OpenHTMLtoPDF 生成 PDF
-            try (OutputStream os = new FileOutputStream(pdfDir + pdfFileName)) {
+            try (OutputStream os = new FileOutputStream(pdfFile)) {
                 PdfRendererBuilder builder = new PdfRendererBuilder();
                 builder.withHtmlContent(htmlContent, null);
 
