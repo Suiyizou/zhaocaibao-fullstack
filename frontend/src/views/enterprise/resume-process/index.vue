@@ -187,7 +187,7 @@
 import { ref, reactive, onMounted, computed } from 'vue'
 import { Refresh, Link, View } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
-import { getAppList, updateAppStatus, initiateInterview, feedbackInterview, sendOffer, getMyJobs, getResumeDetail, exportResumePdf } from '@/api/enterprise'
+import { getAppList, updateAppStatus, initiateInterview, feedbackInterview, sendOffer, getMyJobs, getResumeDetail, getResumePdfByUserId } from '@/api/enterprise'
 
 const resourceBaseUrl = import.meta.env.VITE_RESOURCE_URL || 'http://localhost:8080'
 const loading = ref(false)
@@ -328,9 +328,9 @@ const handleViewResume = async (row) => {
   resumeLoading.value = true
   pdfUrl.value = '' // 重置 PDF 地址
   try {
-    // 获取 PDF 简历地址
+    // 获取 PDF 简历地址 - 使用 userId 而不是 resumeId
     try {
-      const pdfRes = await exportResumePdf(row.resumeId)
+      const pdfRes = await getResumePdfByUserId(row.applicantId)
       if (pdfRes.data && pdfRes.data.pdfUrl) {
         pdfUrl.value = resourceBaseUrl + pdfRes.data.pdfUrl
       }
@@ -339,8 +339,8 @@ const handleViewResume = async (row) => {
       pdfUrl.value = ''
     }
 
-    // 获取完整简历详情（备用）
-    const res = await getResumeDetail(row.resumeId)
+    // 获取完整简历详情（备用）- 使用 userId
+    const res = await getResumeDetail(row.applicantId)
     resumeDetail.value = res.data || {}
   } catch (error) {
     console.error('加载简历详情失败:', error)

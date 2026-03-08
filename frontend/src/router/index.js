@@ -130,12 +130,6 @@ const router = createRouter({
               meta: { title: '职位详情', roles: ['APPLICANT'] }
             },
             {
-              path: 'resume',
-              name: 'MyResume',
-              component: () => import('../views/applicant/resume/index.vue'),
-              meta: { title: '我的简历', roles: ['APPLICANT'] }
-            },
-            {
               path: 'resume-editor',
               name: 'ResumeEditor',
               component: () => import('../views/applicant/resume-editor/index.vue'),

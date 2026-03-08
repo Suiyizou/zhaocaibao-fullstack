@@ -101,12 +101,23 @@ export function getResumeDetail(id) {
 }
 
 /**
- * 导出 PDF 简历（企业端查看求职者简历）
+ * 导出 PDF 简历（企业端查看求职者简历）- 通过 resumeId（兼容旧接口）
  */
 export function exportResumePdf(resumeId) {
   return request({
     url: '/resume/export-pdf-by-id',
     method: 'post',
     data: { resumeId }
+  })
+}
+
+/**
+ * 获取 PDF 简历（通过求职者 userId）- 新接口
+ */
+export function getResumePdfByUserId(userId) {
+  return request({
+    url: '/resume/pdf-by-user-id',
+    method: 'post',
+    params: { userId }
   })
 }

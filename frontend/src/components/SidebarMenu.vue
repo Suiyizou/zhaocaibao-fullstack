@@ -98,7 +98,6 @@ const menuMap = {
   ],
   APPLICANT: [
     { path: '/applicant/jobs', title: '职位大厅', icon: Search },
-    { path: '/applicant/resume', title: '我的简历', icon: Document },
     { path: '/applicant/resume-editor', title: '编辑简历', icon: Document },
     { path: '/applicant/applications', title: '投递记录', icon: Tickets },
     { path: '/chat', title: '在线聊天', icon: ChatDotRound },
