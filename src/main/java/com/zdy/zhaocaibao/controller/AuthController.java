@@ -145,6 +145,25 @@ public class AuthController {
         return Result.success(menuList);
     }
 
+    /**
+     * 获取用户基本信息（用于聊天）
+     */
+    @GetMapping("/user/basic/{userId}")
+    public Result<Map<String, Object>> getUserBasicInfo(@PathVariable Long userId) {
+        SysUser user = sysUserService.getById(userId);
+        if (user == null) {
+            return Result.error("用户不存在");
+        }
+
+        Map<String, Object> info = new HashMap<>();
+        info.put("id", user.getId());
+        info.put("nickname", user.getNickname());
+        info.put("avatar", user.getAvatar());
+        info.put("role", user.getRole());
+
+        return Result.success(info);
+    }
+
     private Map<String, Object> createMenu(String name, String title, String path, String icon, String component) {
         Map<String, Object> menu = new HashMap<>();
         menu.put("name", name);

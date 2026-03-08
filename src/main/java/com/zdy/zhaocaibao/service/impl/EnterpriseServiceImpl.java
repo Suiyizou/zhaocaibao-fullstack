@@ -34,8 +34,15 @@ public class EnterpriseServiceImpl extends ServiceImpl<EnterpriseMapper, Enterpr
         Enterprise existEnterprise = getByUserId(enterprise.getUserId());
         if (existEnterprise != null) {
             enterprise.setId(existEnterprise.getId());
-            // 如果修改了关键信息，可能需要重置审核状态
-            // enterprise.setAuditStatus(0); 
+            // 如果修改了关键信息（企业名称、行业），重置审核状态为待审核
+            boolean nameChanged = !existEnterprise.getName().equals(enterprise.getName());
+            boolean industryChanged = !existEnterprise.getIndustry().equals(enterprise.getIndustry());
+            if (nameChanged || industryChanged) {
+                enterprise.setAuditStatus(0);
+            } else {
+                // 保持原有审核状态
+                enterprise.setAuditStatus(existEnterprise.getAuditStatus());
+            }
         } else {
             // 新增企业默认待审核
             enterprise.setAuditStatus(0);

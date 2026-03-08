@@ -77,6 +77,16 @@ public class Resume implements Serializable {
     private String attachmentUrl;
 
     /**
+     * Markdown 格式的简历内容
+     */
+    private String mdContent;
+
+    /**
+     * 生成的 PDF 简历地址
+     */
+    private String pdfUrl;
+
+    /**
      * 更新时间
      */
     private LocalDateTime updateTime;

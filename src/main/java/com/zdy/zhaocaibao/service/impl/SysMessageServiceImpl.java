@@ -87,7 +87,7 @@ public class SysMessageServiceImpl extends ServiceImpl<SysMessageMapper, SysMess
         LambdaQueryWrapper<SysMessage> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(SysMessage::getUserId, userId)
                    .eq(SysMessage::getIsRead, 0);
-        return count(queryWrapper);
+        return (int) count(queryWrapper);
     }
 
     @Override

@@ -5,6 +5,7 @@ import com.zdy.zhaocaibao.common.exception.ServiceException;
 import com.zdy.zhaocaibao.entity.ApplicationRecord;
 import com.zdy.zhaocaibao.entity.Enterprise;
 import com.zdy.zhaocaibao.entity.Interview;
+import com.zdy.zhaocaibao.entity.JobPost;
 import com.zdy.zhaocaibao.mapper.InterviewMapper;
 import com.zdy.zhaocaibao.service.IApplicationRecordService;
 import com.zdy.zhaocaibao.service.IEnterpriseService;

@@ -4,7 +4,9 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.zdy.zhaocaibao.common.Result;
 import com.zdy.zhaocaibao.common.exception.ServiceException;
 import com.zdy.zhaocaibao.entity.SysDict;
+import com.zdy.zhaocaibao.entity.SysUser;
 import com.zdy.zhaocaibao.service.ISysDictService;
+import com.zdy.zhaocaibao.service.ISysUserService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -24,6 +26,9 @@ public class CommonController {
 
     @Autowired
     private ISysDictService sysDictService;
+
+    @Autowired
+    private ISysUserService sysUserService;
 
     @Value("${file.upload-path}")
     private String uploadPath;
@@ -70,17 +75,34 @@ public class CommonController {
             file.transferTo(new File(destDir, fileName));
             
             // 6. 返回访问URL
-            // 假设本地开发，返回 http://localhost:8080/uploads/2026/01/02/xxx.jpg
-            // 生产环境应返回域名
-            String scheme = request.getScheme(); // http
-            String serverName = request.getServerName(); // localhost
-            // int serverPort = request.getServerPort(); // 8080 (注意：如果是反向代理可能需要配置)
+            // 返回相对路径，前端可以通过 /uploads/ + relativePath 访问
             String relativePath = datePath + "/" + fileName;
-//            String url = scheme + "://" + serverName + ":" + port + "/uploads/" + datePath + "/" + fileName;
-//            return Result.success(url);
-            return Result.success(relativePath);
+            String accessPath = "/uploads/" + relativePath;
+            return Result.success(accessPath);
         } catch (IOException e) {
             throw new ServiceException("文件上传失败: " + e.getMessage());
         }
+    }
+
+    /**
+     * 上传用户头像
+     */
+    @PostMapping("/avatar")
+    public Result<String> uploadAvatar(@RequestParam("file") MultipartFile file, HttpServletRequest request) {
+        // 1. 上传文件
+        Result<String> uploadResult = upload(file, request);
+        String avatarUrl = uploadResult.getData();
+
+        // 2. 获取当前用户
+        SysUser currentUser = (SysUser) request.getAttribute("currentUser");
+        if (currentUser == null) {
+            throw new ServiceException("用户未登录");
+        }
+
+        // 3. 更新用户头像
+        currentUser.setAvatar(avatarUrl);
+        sysUserService.updateById(currentUser);
+
+        return Result.success(avatarUrl);
     }
 }

@@ -26,4 +26,11 @@ public interface IResumeService extends IService<Resume> {
      * @return 是否成功
      */
     boolean saveOrUpdateResume(Resume resume);
+
+    /**
+     * 导出 PDF 简历
+     * @param userId 用户 ID
+     * @return PDF 文件路径
+     */
+    String exportToPdf(Long userId);
 }

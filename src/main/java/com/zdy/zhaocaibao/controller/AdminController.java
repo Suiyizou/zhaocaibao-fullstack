@@ -1,6 +1,7 @@
 package com.zdy.zhaocaibao.controller;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.zdy.zhaocaibao.common.Result;
 import com.zdy.zhaocaibao.common.annotation.Log;
@@ -81,10 +82,14 @@ public class AdminController {
     @GetMapping("/users")
     public Result<Page<SysUser>> getUserList(@RequestParam(defaultValue = "1") Integer pageNum,
                                              @RequestParam(defaultValue = "10") Integer pageSize,
-                                             @RequestParam(required = false) String username) {
+                                             @RequestParam(required = false) String username,
+                                             @RequestParam(required = false) String role) {
         LambdaQueryWrapper<SysUser> queryWrapper = new LambdaQueryWrapper<>();
         if (username != null && !username.isEmpty()) {
             queryWrapper.like(SysUser::getUsername, username);
+        }
+        if (role != null && !role.isEmpty()) {
+            queryWrapper.eq(SysUser::getRole, role);
         }
         queryWrapper.orderByDesc(SysUser::getCreateTime);
         return Result.success(sysUserService.page(new Page<>(pageNum, pageSize), queryWrapper));
@@ -113,5 +118,21 @@ public class AdminController {
         }
         queryWrapper.orderByDesc(SysLog::getCreateTime);
         return Result.success(sysLogService.page(new Page<>(pageNum, pageSize), queryWrapper));
+    }
+
+    /**
+     * 修改用户状态
+     */
+    @Log("修改用户状态")
+    @PutMapping("/users/status")
+    public Result<?> updateUserStatus(@RequestBody Map<String, Object> params) {
+        try {
+            Long id = Long.valueOf(params.get("id").toString());
+            Integer status = Integer.valueOf(params.get("status").toString());
+            sysUserService.updateStatus(id, status);
+            return Result.success();
+        } catch (Exception e) {
+            return Result.error(e.getMessage());
+        }
     }
 }

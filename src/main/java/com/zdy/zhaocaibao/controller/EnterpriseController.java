@@ -11,6 +11,7 @@ import com.zdy.zhaocaibao.service.IJobPostService;
 import com.zdy.zhaocaibao.service.ISysMessageService;
 import com.zdy.zhaocaibao.common.ApplicationStatus;
 import com.zdy.zhaocaibao.vo.ApplicationRecordVO;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -32,6 +33,20 @@ public class EnterpriseController {
     private IInterviewService interviewService;
     @Autowired
     private ISysMessageService messageService;
+
+    /**
+     * 获取企业发布的职位列表（用于筛选）
+     */
+    @GetMapping("/enterprise/my-jobs")
+    public Result<List<JobPost>> getMyJobs(HttpServletRequest request) {
+        SysUser currentUser = (SysUser) request.getAttribute("currentUser");
+        Enterprise enterprise = enterpriseService.getByUserId(currentUser.getId());
+        if (enterprise == null) {
+            return Result.success(List.of());
+        }
+        return Result.success(jobPostService.list(new LambdaQueryWrapper<JobPost>()
+                .eq(JobPost::getEnterpriseId, enterprise.getId())));
+    }
 
     // --- 企业与职位管理 ---
 

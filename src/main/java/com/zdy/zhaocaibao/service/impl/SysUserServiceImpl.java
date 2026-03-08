@@ -5,11 +5,13 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.zdy.zhaocaibao.dto.LoginDTO;
 import com.zdy.zhaocaibao.entity.ApplicationRecord;
 import com.zdy.zhaocaibao.entity.Enterprise;
+import com.zdy.zhaocaibao.entity.JobPost;
 import com.zdy.zhaocaibao.entity.Resume;
 import com.zdy.zhaocaibao.entity.SysUser;
 import com.zdy.zhaocaibao.mapper.SysUserMapper;
 import com.zdy.zhaocaibao.service.IApplicationRecordService;
 import com.zdy.zhaocaibao.service.IEnterpriseService;
+import com.zdy.zhaocaibao.service.IJobPostService;
 import com.zdy.zhaocaibao.service.IResumeService;
 import com.zdy.zhaocaibao.service.ISysUserService;
 import com.zdy.zhaocaibao.utils.JwtUtils;
@@ -43,6 +45,8 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
     private IResumeService resumeService;
     @Autowired
     private IApplicationRecordService applicationRecordService;
+    @Autowired
+    private IJobPostService jobPostService;
 
     @Override
     public boolean register(SysUser sysUser) {
@@ -135,6 +139,16 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
                 vo.setEnterpriseName(enterprise.getName());
                 vo.setIndustry(enterprise.getIndustry());
                 vo.setAuditStatus(enterprise.getAuditStatus());
+                // 统计在招职位数
+                long activeJobs = jobPostService.count(new LambdaQueryWrapper<JobPost>()
+                        .eq(JobPost::getEnterpriseId, enterprise.getId())
+                        .eq(JobPost::getStatus, 1));
+                vo.setActiveJobsCount((int) activeJobs);
+                // 统计待处理简历数 (状态为 1-已投递或 2-初筛通过)
+                long pendingResumes = applicationRecordService.count(new LambdaQueryWrapper<ApplicationRecord>()
+                        .eq(ApplicationRecord::getEnterpriseId, enterprise.getId())
+                        .in(ApplicationRecord::getStatus, 1, 2));
+                vo.setPendingResumeCount((int) pendingResumes);
             }
         }
 
@@ -213,5 +227,21 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
                 enterpriseService.saveOrUpdateEnterprise(enterprise);
             }
         }
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateStatus(Long id, Integer status) {
+        SysUser user = getById(id);
+        if (user == null) {
+            throw new RuntimeException("用户不存在");
+        }
+        if ("ADMIN".equals(user.getRole())) {
+            throw new RuntimeException("不能修改管理员状态");
+        }
+        LambdaUpdateWrapper<SysUser> updateWrapper = new LambdaUpdateWrapper<>();
+        updateWrapper.eq(SysUser::getId, id)
+                    .set(SysUser::getStatus, status);
+        update(updateWrapper);
     }
 }

@@ -33,6 +33,25 @@ public class JwtUtils {
     }
 
     /**
+     * 生成 token（带 avatar）
+     * @param userId 用户 ID
+     * @param avatar 用户头像
+     * @return token
+     */
+    public static String generateToken(Long userId, String avatar) {
+        Date now = new Date();
+        Date expiration = new Date(now.getTime() + EXPIRE);
+
+        return Jwts.builder()
+                .setSubject(String.valueOf(userId))
+                .claim("avatar", avatar != null ? avatar : "")
+                .setIssuedAt(now)
+                .setExpiration(expiration)
+                .signWith(SignatureAlgorithm.HS256, SECRET)
+                .compact();
+    }
+
+    /**
      * 解析token
      * @param token token
      * @return Claims

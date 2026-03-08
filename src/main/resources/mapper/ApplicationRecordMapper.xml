@@ -21,10 +21,10 @@
         <result column="job_salary_max" property="jobSalaryMax" />
         <result column="job_city" property="jobCity" />
 
-        <result column="candidate_name" property="candidateName" />
-        <result column="candidate_edu" property="candidateEdu" />
-        <result column="candidate_exp" property="candidateExp" />
-        <result column="candidate_phone" property="candidatePhone" />
+        <result column="applicant_name" property="applicantName" />
+        <result column="edu_level" property="eduLevel" />
+        <result column="work_exp" property="workExp" />
+        <result column="phone" property="phone" />
     </resultMap>
 
     <select id="selectMyApplications" resultMap="ApplicationRecordVOResultMap">
@@ -46,10 +46,10 @@
         SELECT
             ar.*,
             j.title AS job_title,
-            r.real_name AS candidate_name,
-            r.edu_level AS candidate_edu,
-            r.experience_year AS candidate_exp,
-            r.phone AS candidate_phone
+            r.real_name AS applicant_name,
+            r.edu_level AS edu_level,
+            r.experience_year AS work_exp,
+            r.phone AS phone
         FROM application_record ar
         LEFT JOIN job_post j ON ar.job_id = j.id
         LEFT JOIN resume r ON ar.resume_id = r.id

@@ -32,6 +32,7 @@
         <result column="enterprise_scale" property="enterpriseScale" />
         <result column="enterprise_industry" property="enterpriseIndustry" />
         <result column="enterprise_rating" property="enterpriseRating" />
+        <result column="enterprise_desc" property="enterpriseDesc" />
     </resultMap>
 
     <!-- 分页查询职位列表 -->
@@ -42,7 +43,8 @@
             e.logo AS enterprise_logo,
             e.scale AS enterprise_scale,
             e.industry AS enterprise_industry,
-            e.enterprise_rating AS enterprise_rating
+            e.enterprise_rating AS enterprise_rating,
+            e.description AS enterprise_desc
         FROM job_post j
         LEFT JOIN enterprise e ON j.enterprise_id = e.id
         <where>
@@ -74,7 +76,8 @@
             e.logo AS enterprise_logo,
             e.scale AS enterprise_scale,
             e.industry AS enterprise_industry,
-            e.enterprise_rating AS enterprise_rating
+            e.enterprise_rating AS enterprise_rating,
+            e.description AS enterprise_desc
         FROM job_post j
         LEFT JOIN enterprise e ON j.enterprise_id = e.id
         WHERE j.id = #{id}

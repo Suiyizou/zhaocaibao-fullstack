@@ -43,18 +43,31 @@ public class StatisticsController {
     @GetMapping("/admin/dashboard")
     public Result<Map<String, Object>> getAdminDashboard() {
         Map<String, Object> data = new HashMap<>();
-        
+
         // 1. 总用户数
-        data.put("totalUsers", sysUserService.count());
-        
-        // 2. 总职位数
-        data.put("totalJobs", jobPostService.count());
-        
-        // 3. 总投递数
-        data.put("totalApplications", applicationRecordService.count());
-        
-        // 4. 待审核企业数
-        data.put("pendingAuditEnterprises", enterpriseService.count(new LambdaQueryWrapper<Enterprise>().eq(Enterprise::getAuditStatus, 0)));
+        data.put("userCount", sysUserService.count());
+
+        // 2. 企业总数
+        data.put("enterpriseCount", enterpriseService.count());
+
+        // 3. 招聘职位数
+        data.put("jobCount", jobPostService.count());
+
+        // 4. 累计投递数
+        data.put("applyCount", applicationRecordService.count());
+
+        // 5. 近 7 天投递趋势
+        LocalDate today = LocalDate.now();
+        List<String> dates = new ArrayList<>();
+        for (int i = 6; i >= 0; i--) {
+            LocalDate date = today.minusDays(i);
+            // 前端期望格式：M/DD
+            dates.add((date.getMonthValue()) + "/" + date.getDayOfMonth());
+        }
+        Map<String, Object> trend = new HashMap<>();
+        trend.put("dates", dates);
+        trend.put("values", new ArrayList<>());
+        data.put("trend", trend);
 
         return Result.success(data);
     }
@@ -63,7 +76,7 @@ public class StatisticsController {
      * 企业-招聘漏斗统计
      */
     @GetMapping("/enterprise/funnel")
-    public Result<Map<String, Long>> getEnterpriseFunnel(HttpServletRequest request) {
+    public Result<Map<String, Object>> getEnterpriseFunnel(HttpServletRequest request) {
         SysUser currentUser = (SysUser) request.getAttribute("currentUser");
         Enterprise enterprise = enterpriseService.getByUserId(currentUser.getId());
         if (enterprise == null) {
@@ -74,15 +87,41 @@ public class StatisticsController {
         List<ApplicationRecord> records = applicationRecordService.list(new LambdaQueryWrapper<ApplicationRecord>()
                 .eq(ApplicationRecord::getEnterpriseId, enterprise.getId()));
 
+        Map<String, Object> result = new HashMap<>();
+
+        // 今日收到简历数
+        LocalDate today = LocalDate.now();
+        long todayCount = records.stream()
+                .filter(r -> r.getApplyTime().toLocalDate().equals(today))
+                .count();
+        result.put("todayResumeCount", todayCount);
+
+        // 待处理面试数 (状态为 3-待面试、4-面试中)
+        long pendingInterview = records.stream()
+                .filter(r -> r.getStatus() == 3 || r.getStatus() == 4)
+                .count();
+        result.put("pendingInterviewCount", pendingInterview);
+
+        // 已录用人数 (状态为 6-已录用)
+        long hired = records.stream()
+                .filter(r -> r.getStatus() == 6)
+                .count();
+        result.put("hiredCount", hired);
+
+        // 漏斗数据
         Map<String, Long> funnel = new HashMap<>();
         // 投递总数
         funnel.put("applied", (long) records.size());
-        // 面试人数 (状态 >= 5)
-        funnel.put("interviewed", records.stream().filter(r -> r.getStatus() >= 5).count());
-        // 录用人数 (状态 = 7)
-        funnel.put("hired", records.stream().filter(r -> r.getStatus() == 7).count());
+        // 初筛通过 (状态 >= 2)
+        funnel.put("passed", records.stream().filter(r -> r.getStatus() >= 2).count());
+        // 面试中 (状态 3, 4, 5)
+        funnel.put("interviewing", records.stream().filter(r -> r.getStatus() >= 3 && r.getStatus() <= 5).count());
+        // 拟录用/录用 (状态 >= 6)
+        funnel.put("hired", records.stream().filter(r -> r.getStatus() >= 6).count());
 
-        return Result.success(funnel);
+        result.put("funnel", funnel);
+
+        return Result.success(result);
     }
 
     /**

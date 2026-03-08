@@ -17,4 +17,6 @@ public class JobPostVO extends JobPost {
     private String enterpriseIndustry;
     // 企业评分(0-5)
     private java.math.BigDecimal enterpriseRating;
+    // 企业介绍
+    private String enterpriseDesc;
 }

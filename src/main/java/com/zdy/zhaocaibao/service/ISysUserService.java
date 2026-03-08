@@ -49,4 +49,11 @@ public interface ISysUserService extends IService<SysUser> {
      * @param userCenterVO 包含基础信息和扩展信息的VO
      */
     void updateProfile(UserCenterVO userCenterVO);
+
+    /**
+     * 更新用户状态
+     * @param id 用户 ID
+     * @param status 状态
+     */
+    void updateStatus(Long id, Integer status);
 }

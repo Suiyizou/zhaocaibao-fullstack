@@ -22,4 +22,6 @@ public class UserCenterVO {
     private String enterpriseName;
     private String industry;
     private Integer auditStatus;
+    private Integer activeJobsCount;   // 在招职位数
+    private Integer pendingResumeCount; // 待处理简历数
 }

@@ -18,8 +18,12 @@ public class ApplicationRecordVO extends ApplicationRecord {
     private String jobCity;
 
     // --- 候选人信息 ---
-    private String candidateName;
-    private String candidateEdu;
-    private Integer candidateExp;
-    private String candidatePhone;
+    // 应聘者姓名
+    private String applicantName;
+    // 学历
+    private String eduLevel;
+    // 工作年限
+    private Integer workExp;
+    // 联系电话
+    private String phone;
 }
