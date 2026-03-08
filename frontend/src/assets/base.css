@@ -1,0 +1,286 @@
+/* ==========================================================================
+   Base Styles - 基础样式重置与规范
+   基于 Modern CSS Reset + 自定义规范
+   ========================================================================== */
+
+/* ---------------------------------------------------------------------------
+   CSS Reset (基于 Josh Comeau's modern reset)
+   --------------------------------------------------------------------------- */
+
+/* 确保百分比高度正常工作 */
+html {
+  height: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  min-height: 100%;
+  color: var(--text-color-primary);
+  background: var(--bg-color-page);
+  line-height: 1.6;
+  font-family:
+    'Inter',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    'PingFang SC',
+    'Hiragino Sans GB',
+    'Microsoft YaHei',
+    'Helvetica Neue',
+    Helvetica,
+    Arial,
+    sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0.015em;
+}
+
+/* 移除默认边距 */
+body, h1, h2, h3, h4, h5, h6, p, figure, blockquote, dl, dd {
+  margin: 0;
+}
+
+/* 移除列表样式 */
+ul, ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* 继承字体 */
+html:focus-within {
+  scroll-behavior: smooth;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+a:hover {
+  color: var(--color-primary);
+}
+
+/* 图片默认样式 */
+img, picture, video, canvas, svg {
+  display: block;
+  max-width: 100%;
+}
+
+/* 输入元素继承字体 */
+input, button, textarea, select {
+  font: inherit;
+}
+
+/* 避免过度加粗 */
+b, strong {
+  font-weight: 600;
+}
+
+/* 段落行距 */
+p {
+  line-height: 1.7;
+}
+
+/* 标题样式 */
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text-color-primary);
+}
+
+h1 { font-size: 28px; }
+h2 { font-size: 24px; }
+h3 { font-size: 20px; }
+h4 { font-size: 18px; }
+h5 { font-size: 16px; }
+h6 { font-size: 14px; }
+
+/* 小文本 */
+small {
+  font-size: 12px;
+  color: var(--text-color-secondary);
+}
+
+/* 代码块 */
+pre {
+  overflow-x: auto;
+  background: var(--bg-color-hover);
+  border-radius: var(--border-radius-base);
+  padding: 16px;
+}
+
+code {
+  font-family:
+    'SF Mono',
+    'Fira Code',
+    'Fira Mono',
+    'Roboto Mono',
+    Consolas,
+    Monaco,
+    monospace;
+  font-size: 0.9em;
+  background: var(--bg-color-hover);
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: var(--color-primary);
+}
+
+/* 占位符颜色 */
+::placeholder {
+  color: var(--text-color-placeholder);
+}
+
+/* 选中文本 */
+::selection {
+  background: var(--color-primary-light-7);
+  color: var(--text-color-primary);
+}
+
+/* 焦点样式 */
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* 滚动条美化 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-color-page);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-color-dark);
+  border-radius: 4px;
+  transition: background 0.2s;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-color-secondary);
+}
+
+/* Firefox 滚动条 */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-color-dark) var(--bg-color-page);
+}
+
+/* ==========================================================================
+   工具类 (Utility Classes)
+   ========================================================================== */
+
+/* 文本截断 */
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.line-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Flex 工具 */
+.flex {
+  display: flex;
+}
+
+.flex-col {
+  flex-direction: column;
+}
+
+.items-center {
+  align-items: center;
+}
+
+.justify-center {
+  justify-content: center;
+}
+
+.justify-between {
+  justify-content: space-between;
+}
+
+.gap-1 { gap: 4px; }
+.gap-2 { gap: 8px; }
+.gap-3 { gap: 12px; }
+.gap-4 { gap: 16px; }
+.gap-6 { gap: 24px; }
+
+/* 边距工具 */
+.mt-1 { margin-top: 4px; }
+.mt-2 { margin-top: 8px; }
+.mt-3 { margin-top: 12px; }
+.mt-4 { margin-top: 16px; }
+.mb-1 { margin-bottom: 4px; }
+.mb-2 { margin-bottom: 8px; }
+.mb-3 { margin-bottom: 12px; }
+.mb-4 { margin-bottom: 16px; }
+
+/* 隐藏 */
+.hidden {
+  display: none !important;
+}
+
+.invisible {
+  visibility: hidden;
+}
+
+/* ==========================================================================
+   响应式断点
+   ========================================================================== */
+/*
+  移动优先断点：
+  - sm: 640px (平板竖屏)
+  - md: 768px (平板横屏)
+  - lg: 1024px (小屏笔记本)
+  - xl: 1280px (桌面)
+  - 2xl: 1536px (大屏桌面)
+*/
+
+/* ==========================================================================
+   打印样式
+   ========================================================================== */
+@media print {
+  body {
+    background: white;
+    color: black;
+  }
+
+  a, a:visited {
+    text-decoration: underline;
+  }
+
+  a[href]:after {
+    content: " (" attr(href) ")";
+  }
+
+  pre, blockquote {
+    border: 1px solid #999;
+    page-break-inside: avoid;
+  }
+
+  img {
+    page-break-inside: avoid;
+  }
+
+  @page {
+    margin: 2cm;
+  }
+}

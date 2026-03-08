@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zdy.zhaocaibao.mapper.ChatSessionMapper">
+
+    <resultMap id="BaseResultMap" type="com.zdy.zhaocaibao.entity.ChatSession">
+        <id column="id" property="id"/>
+        <result column="user_id1" property="userId1"/>
+        <result column="user_id2" property="userId2"/>
+        <result column="job_id" property="jobId"/>
+        <result column="job_title" property="jobTitle"/>
+        <result column="enterprise_id" property="enterpriseId"/>
+        <result column="enterprise_name" property="enterpriseName"/>
+        <result column="enterprise_logo" property="enterpriseLogo"/>
+        <result column="applicant_id" property="applicantId"/>
+        <result column="applicant_name" property="applicantName"/>
+        <result column="applicant_avatar" property="applicantAvatar"/>
+        <result column="last_message" property="lastMessage"/>
+        <result column="last_message_time" property="lastMessageTime"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <!-- 获取用户的聊天会话列表（直接关联 enterprise 和 sys_user 表获取最新头像） -->
+    <select id="getSessionsByUserId" resultMap="BaseResultMap">
+        SELECT
+            cs.id,
+            cs.user_id1,
+            cs.user_id2,
+            cs.job_id,
+            cs.job_title,
+            cs.enterprise_id,
+            cs.last_message,
+            cs.last_message_time,
+            cs.create_time,
+            cs.update_time,
+            -- 从 enterprise 表获取最新的企业信息
+            e.name AS enterprise_name,
+            e.logo AS enterprise_logo,
+            -- 从 sys_user 表获取最新的求职者信息
+            su1.avatar AS applicant_avatar,
+            su1.nickname AS applicant_name,
+            su1.id AS applicant_id
+        FROM chat_session cs
+        LEFT JOIN enterprise e ON cs.enterprise_id = e.id
+        LEFT JOIN sys_user su1 ON su1.id = cs.user_id1
+        WHERE cs.user_id1 = #{userId} OR cs.user_id2 = #{userId}
+        ORDER BY cs.last_message_time DESC
+    </select>
+
+    <!-- 获取或创建会话 -->
+    <select id="getSessionByUsersAndJob" resultMap="BaseResultMap">
+        SELECT * FROM chat_session
+        WHERE ((user_id1 = #{userId1} AND user_id2 = #{userId2})
+           OR (user_id1 = #{userId2} AND user_id2 = #{userId1}))
+          AND job_id = #{jobId}
+        LIMIT 1
+    </select>
+
+    <!-- 创建会话（自动从 user_id1 关联获取求职者信息，从 enterprise 表获取企业信息） -->
+    <insert id="createSession">
+        INSERT INTO chat_session (
+            user_id1, user_id2, job_id, job_title,
+            enterprise_id, enterprise_name, enterprise_logo,
+            applicant_id, applicant_name, applicant_avatar,
+            create_time, update_time
+        ) VALUES (
+            #{userId1}, #{userId2}, #{jobId}, #{jobTitle},
+            #{enterpriseId},
+            COALESCE(#{enterpriseName}, (SELECT name FROM enterprise WHERE id = #{enterpriseId})),
+            COALESCE(#{enterpriseLogo}, (SELECT logo FROM enterprise WHERE id = #{enterpriseId})),
+            #{userId1},
+            (SELECT nickname FROM sys_user WHERE id = #{userId1}),
+            (SELECT avatar FROM sys_user WHERE id = #{userId1}),
+            NOW(), NOW()
+        )
+    </insert>
+
+    <!-- 更新最后一条消息 -->
+    <update id="updateLastMessage">
+        UPDATE chat_session
+        SET last_message = #{lastMessage},
+            last_message_time = #{lastMessageTime},
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+</mapper>

@@ -1,0 +1,220 @@
+:root {
+  /* ==========================================================================
+     品牌色彩系统 (Brand Color System)
+     基于 Ant Design 色彩规范优化
+     ========================================================================== */
+
+  /* 主色调 - 科技蓝 */
+  --color-primary: #1677FF;
+  --color-primary-light-3: #4096FF;
+  --color-primary-light-5: #69B1FF;
+  --color-primary-light-7: #91CAFF;
+  --color-primary-light-9: #E6F4FF;
+
+  /* 成功色 - 招聘绿 */
+  --color-success: #52C41A;
+  --color-success-light: #73D13D;
+  --color-success-light-9: #F6FFED;
+
+  /* 警告色 - 活力橙 */
+  --color-warning: #FAAD14;
+  --color-warning-light: #FFC53D;
+  --color-warning-light-9: #FFFBE6;
+
+  /* 危险色 - 热情红 */
+  --color-danger: #FF4D4F;
+  --color-danger-light: #FF7875;
+  --color-danger-light-9: #FFF1F0;
+
+  /* 渐变色 - 品牌渐变 */
+  --bg-gradient-page: linear-gradient(180deg, #F5F7FA 0%, #EBF0F5 100%);
+  --bg-gradient-sidebar: linear-gradient(180deg, #FFFFFF 0%, #F7F9FC 100%);
+  --bg-gradient-primary: linear-gradient(135deg, #1677FF 0%, #52C41A 100%);
+  --bg-gradient-card: linear-gradient(180deg, #FFFFFF 0%, #FAFBFF 100%);
+
+  /* 背景色 */
+  --bg-color-page: #F5F7FA;
+  --bg-color-container: #FFFFFF;
+  --bg-color-container-alt: #FAFBFF;
+  --bg-color-sidebar: #FFFFFF;
+  --bg-color-hover: #F2F3F5;
+  --bg-color-active: #E8E9EB;
+
+  /* 文本色 */
+  --text-color-primary: #1F2329;
+  --text-color-regular: #4E5969;
+  --text-color-secondary: #86909C;
+  --text-color-placeholder: #C9CDD4;
+  --text-color-disabled: #DCDEE3;
+
+  /* 边框色 */
+  --border-color-base: #E5E6EB;
+  --border-color-light: #F2F3F5;
+  --border-color-dark: #C9CDD4;
+
+  /* 阴影 */
+  --box-shadow-light: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --box-shadow-base: 0 4px 12px 0 rgba(0, 0, 0, 0.06);
+  --box-shadow-medium: 0 8px 24px 0 rgba(0, 0, 0, 0.08);
+  --box-shadow-large: 0 12px 40px 0 rgba(0, 0, 0, 0.12);
+
+  /* 菜单颜色 */
+  --menu-text: #4E5969;
+  --menu-active-text: #1677FF;
+  --menu-active-bg: linear-gradient(90deg, rgba(22, 119, 255, 0.15) 0%, rgba(22, 119, 255, 0.05) 100%);
+  --menu-hover-bg: rgba(22, 119, 255, 0.06);
+
+  /* 圆角 */
+  --border-radius-small: 6px;
+  --border-radius-base: 8px;
+  --border-radius-medium: 12px;
+  --border-radius-large: 16px;
+  --border-radius-xlarge: 24px;
+
+  /* 动画曲线 */
+  --transition-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-ease-out: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --transition-ease-in-out: cubic-bezier(0.645, 0.045, 0.355, 1);
+
+  /* ==========================================================================
+     Element Plus 变量覆盖
+     ========================================================================== */
+  --el-color-primary: var(--color-primary);
+  --el-color-primary-light-3: var(--color-primary-light-3);
+  --el-color-primary-light-5: var(--color-primary-light-5);
+  --el-color-primary-light-7: var(--color-primary-light-7);
+  --el-color-primary-light-9: var(--color-primary-light-9);
+
+  --el-color-success: var(--color-success);
+  --el-color-warning: var(--color-warning);
+  --el-color-danger: var(--color-danger);
+
+  --el-text-color-primary: var(--text-color-primary);
+  --el-text-color-regular: var(--text-color-regular);
+  --el-text-color-secondary: var(--text-color-secondary);
+  --el-text-color-placeholder: var(--text-color-placeholder);
+  --el-text-color-disabled: var(--text-color-disabled);
+
+  --el-bg-color: var(--bg-color-container);
+  --el-bg-color-page: var(--bg-color-page);
+  --el-bg-color-overlay: var(--bg-color-container-alt);
+
+  --el-border-color: var(--border-color-base);
+  --el-border-color-light: var(--border-color-light);
+  --el-border-radius-base: var(--border-radius-base);
+  --el-box-shadow-light: var(--box-shadow-light);
+  --el-box-shadow: var(--box-shadow-base);
+  --el-box-shadow-dark: var(--box-shadow-medium);
+
+  /* 字体大小 */
+  --el-font-size-base: 14px;
+  --el-font-size-small: 13px;
+  --el-font-size-large: 16px;
+
+  /* 间距 */
+  --el-spacing-xs: 4px;
+  --el-spacing-sm: 8px;
+  --el-spacing-md: 12px;
+  --el-spacing-lg: 16px;
+  --el-spacing-xl: 20px;
+  --el-spacing-2xl: 24px;
+}
+
+/* ==========================================================================
+   深色模式 (Dark Mode)
+   ========================================================================== */
+html.dark {
+  /* 品牌色 - 降低饱和度以适应深色背景 */
+  --color-primary: #4096FF;
+  --color-primary-light-9: rgba(64, 150, 255, 0.15);
+
+  --color-success: #73D13D;
+  --color-success-light-9: rgba(115, 209, 61, 0.15);
+
+  --color-warning: #FFC53D;
+  --color-warning-light-9: rgba(255, 197, 61, 0.15);
+
+  --color-danger: #FF7875;
+  --color-danger-light-9: rgba(255, 120, 117, 0.15);
+
+  /* 渐变 */
+  --bg-gradient-page: linear-gradient(180deg, #1A1B1E 0%, #141517 100%);
+  --bg-gradient-sidebar: linear-gradient(180deg, #1F2024 0%, #1A1B1E 100%);
+
+  /* 背景 */
+  --bg-color-page: #141517;
+  --bg-color-container: #1F2024;
+  --bg-color-container-alt: #25262B;
+  --bg-color-sidebar: #1A1B1E;
+  --bg-color-hover: #2A2B30;
+  --bg-color-active: #303138;
+
+  /* 文本 */
+  --text-color-primary: #E5E7EB;
+  --text-color-regular: #A8A9AD;
+  --text-color-secondary: #787A80;
+  --text-color-placeholder: #5E5F66;
+  --text-color-disabled: #48494E;
+
+  /* 边框 */
+  --border-color-base: #3D3F45;
+  --border-color-light: #2E2F35;
+  --border-color-dark: #4D4F55;
+
+  /* 阴影 */
+  --box-shadow-light: 0 1px 2px rgba(0, 0, 0, 0.2);
+  --box-shadow-base: 0 4px 16px 0 rgba(0, 0, 0, 0.3);
+  --box-shadow-medium: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+  --box-shadow-large: 0 12px 48px 0 rgba(0, 0, 0, 0.5);
+
+  /* 菜单 */
+  --menu-text: #A8A9AD;
+  --menu-active-text: #FFFFFF;
+  --menu-active-bg: rgba(64, 150, 255, 0.25);
+  --menu-hover-bg: rgba(255, 255, 255, 0.05);
+
+  /* Element Plus */
+  --el-color-primary-light-9: var(--color-primary-light-9);
+
+  --el-bg-color: var(--bg-color-container);
+  --el-bg-color-page: var(--bg-color-page);
+  --el-bg-color-overlay: var(--bg-color-container-alt);
+
+  --el-border-color: var(--border-color-base);
+  --el-border-color-light: var(--border-color-light);
+}
+
+/* ==========================================================================
+   全局过渡动画
+   ========================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* 页面级过渡 */
+body,
+.el-aside,
+.el-header,
+.el-main,
+.el-card,
+.el-menu,
+.el-table,
+.el-input__wrapper,
+.el-button,
+.el-tag,
+h1, h2, h3, h4, h5, h6,
+span, p, div, a, li, td, th {
+  transition:
+    background-color 0.25s var(--transition-ease),
+    color 0.25s var(--transition-ease),
+    border-color 0.25s var(--transition-ease),
+    box-shadow 0.25s var(--transition-ease);
+}
+
+/* 禁用不必要的过渡 */
+.el-icon,
+svg path {
+  transition: fill 0.25s var(--transition-ease), stroke 0.25s var(--transition-ease);
+}
